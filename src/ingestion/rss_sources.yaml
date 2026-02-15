@@ -1,0 +1,24 @@
+
+ai:
+  - https://feeds.bbci.co.uk/news/technology/rss.xml
+  - https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml
+  - https://www.theverge.com/rss/index.xml
+
+hardware:
+  - https://www.anandtech.com/rss/
+  - https://www.tomshardware.com/feeds/all
+  - https://www.techpowerup.com/rss.xml
+
+business:
+  - https://feeds.bbci.co.uk/news/business/rss.xml
+  - https://rss.nytimes.com/services/xml/rss/nyt/Business.xml
+  - http://feeds.harvardbusiness.org/harvardbusiness?format=xml
+general:
+  - https://feeds.bbci.co.uk/news/rss.xml
+  - http://rss.news.yahoo.com/rss/world
+  - http://www.usnews.com/rss/news
+
+science:
+  - http://www.nasa.gov/rss/dyn/breaking_news.rss
+  - http://feeds.bbci.co.uk/news/science_and_environment/rss.xml
+  - http://www.smithsonianmag.com/rss/science-nature/
