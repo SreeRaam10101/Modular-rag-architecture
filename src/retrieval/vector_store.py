@@ -25,6 +25,7 @@ class VectorStore:
         assert len(vectors) == len(texts), "Vectors and texts must align"
 
         vectors_np = np.array(vectors).astype("float32")
+        faiss.normalize_L2(vectors_np)
 
         self.index.add(vectors_np)
         self.texts.extend(texts)
@@ -39,6 +40,7 @@ class VectorStore:
         Returns (text, score) tuples.
         """
         query_np = np.array([query_vector]).astype("float32")
+        faiss.normalize_L2(query_np)
 
         scores, indices = self.index.search(query_np, top_k)
 

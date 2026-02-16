@@ -10,40 +10,54 @@
 import nltk
 from typing import List
 
+# Ensure punkt exists
+try:
+    nltk.data.find("tokenizers/punkt")
+except LookupError:
+    nltk.download("punkt")
+
+
 def chunk_text(
-        text: str,
-        chunk_size: int= 500,
-        overlap_sentences: int=  2
-)-> List[str]:
+    text: str,
+    chunk_size: int = 350,
+    overlap_sentences: int = 1
+) -> List[str]:
+
     if not text:
         return []
-    
-    sentances = nltk.sent_tokenize(text)
+
+    sentences = nltk.sent_tokenize(text)
+
     chunks: List[str] = []
-    current_sentances: List[str] = []
+    current_sentences: List[str] = []
     current_length = 0
 
-    for sentance in sentances:
-        sentance_length = len(sentance)
-        if current_length + sentance_length <= chunk_size:
-            current_sentances.append(sentance)
-            current_length += sentance_length
+    for sentence in sentences:
+        sentence_length = len(sentence)
+
+        if current_length + sentence_length <= chunk_size:
+            current_sentences.append(sentence)
+            current_length += sentence_length
         else:
-            chunk = " ".join(current_sentances).strip()
+            chunk = " ".join(current_sentences).strip()
             if chunk:
                 chunks.append(chunk)
-            current_sentances = (
-                current_sentances[-overlap_sentences:]
-                if overlap_sentences >0
+
+            # Apply overlap
+            current_sentences = (
+                current_sentences[-overlap_sentences:]
+                if overlap_sentences > 0
                 else []
             )
-            current_length = sum(len(s) for s in current_sentances)
 
-            current_sentances.append(sentance)
-            current_length += sentance_length
-            
-    if current_sentances:
-        chunk = " ".join(current_sentances).strip()
+            current_length = sum(len(s) for s in current_sentences)
+
+            current_sentences.append(sentence)
+            current_length += sentence_length
+
+    if current_sentences:
+        chunk = " ".join(current_sentences).strip()
         if chunk:
             chunks.append(chunk)
+
     return chunks

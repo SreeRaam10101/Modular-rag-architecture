@@ -9,7 +9,7 @@ model = AutoModelForSeq2SeqLM.from_pretrained("google/flan-t5-base")
 def generate_answer(
     query: str,
     retrieved_chunks: List[str],
-    max_length: int = 256
+    max_length: int = 1024
 ) -> str:
     """
     Generate an answer grounded in retrieved context.
@@ -31,7 +31,7 @@ def generate_answer(
         prompt,
         return_tensors="pt",
         truncation=True,
-        max_length=512
+        max_length=1024
     )
 
     outputs = model.generate(
