@@ -23,3 +23,8 @@ venv/
 
 # Logs
 *.log
+.articles.db
+.embedding_cache.db
+README.save
+md
+*.db

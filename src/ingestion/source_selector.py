@@ -75,7 +75,7 @@ TOPIC_KEYWORDS: Dict[str, List[str]] = {
         "venture capital",
     ],
 
-    "government": [   # <-- fixed spacing + name
+    "government": [
         "regulation",
         "law",
         "policy",
@@ -98,6 +98,75 @@ TOPIC_KEYWORDS: Dict[str, List[str]] = {
         "doj",
         "commission",
     ],
+
+    "cybersecurity": [
+        "hack",
+        "hacked",
+        "breach",
+        "ransomware",
+        "vulnerability",
+        "cybersecurity",
+        "malware",
+        "zero-day",
+        "zero day",
+        "cve",
+        "exploit",
+        "phishing",
+        "data leak",
+        "cyberattack",
+        "infosec",
+        "cisa",
+    ],
+
+    "crypto": [
+        "bitcoin",
+        "crypto",
+        "cryptocurrency",
+        "blockchain",
+        "ethereum",
+        "defi",
+        "web3",
+        "nft",
+        "stablecoin",
+        "altcoin",
+        "token",
+        "coinbase",
+        "binance",
+    ],
+
+    "science": [
+        "research",
+        "quantum",
+        "space",
+        "nasa",
+        "climate",
+        "energy",
+        "biology",
+        "physics",
+        "astronomy",
+        "genetics",
+        "neuroscience",
+        "particle",
+        "laboratory",
+        "scientific",
+    ],
+
+    "health": [
+        "health",
+        "biotech",
+        "pharma",
+        "pharmaceutical",
+        "drug",
+        "fda",
+        "clinical trial",
+        "medical",
+        "hospital",
+        "cancer",
+        "vaccine",
+        "disease",
+        "therapy",
+        "patient",
+    ],
 }
 
 
@@ -112,20 +181,37 @@ def select_sources(topic: str) -> List[str]:
 
     topic_lower = topic.lower()
 
-    # Strong signals first (high-priority routing)
-    if any(word in topic_lower for word in ["gdpr", "ai act", "regulation", "privacy", "enforcement", "europe", "eu"]):
+    # Priority order: most specific / least ambiguous first
+
+    if any(word in topic_lower for word in ["gdpr", "ai act", "regulation", "privacy", "enforcement", "europe", "eu", "congress", "parliament", "legislation"]):
         print("Routing to: government feeds")
         return NEWS_SOURCES.get("government", [])
 
-    if any(word in topic_lower for word in ["earnings", "ipo", "stock", "valuation", "revenue", "market"]):
+    if any(word in topic_lower for word in ["hack", "breach", "ransomware", "vulnerability", "cybersecurity", "malware", "zero-day", "zero day", "cve", "exploit", "phishing", "cyberattack"]):
+        print("Routing to: cybersecurity feeds")
+        return NEWS_SOURCES.get("cybersecurity", [])
+
+    if any(word in topic_lower for word in ["bitcoin", "crypto", "cryptocurrency", "blockchain", "ethereum", "defi", "web3", "nft", "stablecoin"]):
+        print("Routing to: crypto feeds")
+        return NEWS_SOURCES.get("crypto", [])
+
+    if any(word in topic_lower for word in ["health", "biotech", "pharma", "fda", "clinical trial", "medical", "hospital", "vaccine", "disease", "therapy"]):
+        print("Routing to: health feeds")
+        return NEWS_SOURCES.get("health", [])
+
+    if any(word in topic_lower for word in ["quantum", "space", "nasa", "climate", "astronomy", "genetics", "neuroscience", "particle", "scientific research"]):
+        print("Routing to: science feeds")
+        return NEWS_SOURCES.get("science", [])
+
+    if any(word in topic_lower for word in ["earnings", "ipo", "stock", "valuation", "revenue", "market", "investment", "acquisition", "merger", "funding"]):
         print("Routing to: business feeds")
         return NEWS_SOURCES.get("business", [])
 
-    if any(word in topic_lower for word in ["chip", "gpu", "semiconductor", "nvidia", "amd", "intel"]):
+    if any(word in topic_lower for word in ["chip", "gpu", "semiconductor", "nvidia", "amd", "intel", "cpu", "tsmc"]):
         print("Routing to: hardware feeds")
         return NEWS_SOURCES.get("hardware", [])
 
-    if any(word in topic_lower for word in ["ai", "artificial intelligence", "machine learning", "llm", "openai"]):
+    if any(word in topic_lower for word in ["ai", "artificial intelligence", "machine learning", "llm", "openai", "generative"]):
         print("Routing to: ai feeds")
         return NEWS_SOURCES.get("ai", [])
 

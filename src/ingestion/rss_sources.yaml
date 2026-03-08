@@ -1,16 +1,27 @@
-
-
 ai:
-  - https://www.theverge.com/rss/index.xml
-  - https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml
+  - https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
+  - https://techcrunch.com/category/artificial-intelligence/feed/
+  - https://feeds.arstechnica.com/arstechnica/technology-lab
+  - https://www.technologyreview.com/feed/
+  - https://venturebeat.com/category/ai/feed/
+  - https://www.wired.com/feed/tag/artificial-intelligence/rss
+  - https://www.theregister.com/headlines/ai/rss
 
 hardware:
-  - https://www.anandtech.com/rss/
   - https://www.techpowerup.com/rss.xml
+  - https://feeds.arstechnica.com/arstechnica/gadgets
+  - https://www.theverge.com/rss/processors/index.xml
+  - https://www.tomshardware.com/feeds/all
+  - https://www.eetimes.com/feed/
 
 business:
-  - https://rss.nytimes.com/services/xml/rss/nyt/Business.xml
+  - https://techcrunch.com/feed/
+  - https://feeds.arstechnica.com/arstechnica/business-technology
+  - https://www.theverge.com/rss/business/index.xml
   - https://feeds.bbci.co.uk/news/business/rss.xml
+  - https://feeds.reuters.com/reuters/businessNews
+  - https://www.cnbc.com/id/19854910/device/rss/rss.html
+  - https://feeds.bloomberg.com/technology/news.rss
 
 government:
   - https://www.euractiv.com/feed/
@@ -21,6 +32,37 @@ government:
   - https://ec.europa.eu/commission/presscorner/rss/en/ai.xml
   - https://edpb.europa.eu/rss.xml
   - https://www.dataprotectionreport.com/feed/
+  - https://www.ftc.gov/feeds/press-release.xml
+  - https://www.nist.gov/news-events/news/rss.xml
+
+cybersecurity:
+  - https://krebsonsecurity.com/feed/
+  - https://feeds.feedburner.com/TheHackersNews
+  - https://www.bleepingcomputer.com/feed/
+  - https://www.cisa.gov/cybersecurity-advisories/all.xml
+  - https://www.darkreading.com/rss.xml
+
+science:
+  - https://www.nasa.gov/rss/dyn/breaking_news.rss
+  - https://www.nature.com/nature.rss
+  - https://www.newscientist.com/feed/home/
+  - https://phys.org/rss-feed/
+  - https://www.sciencedaily.com/rss/all.xml
+
+crypto:
+  - https://www.coindesk.com/arc/outboundfeeds/rss/
+  - https://cointelegraph.com/rss
+  - https://www.theblock.co/rss.xml
+  - https://decrypt.co/feed
+
+health:
+  - https://www.statnews.com/feed/
+  - https://www.fiercehealthcare.com/rss/xml
+  - https://medcitynews.com/feed/
+  - https://feeds.reuters.com/reuters/healthNews
 
 general:
   - https://feeds.bbci.co.uk/news/rss.xml
+  - https://techcrunch.com/feed/
+  - https://feeds.reuters.com/reuters/topNews
+  - https://apnews.com/apf-topnews

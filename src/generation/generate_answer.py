@@ -1,9 +1,7 @@
-from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+import ollama
 from typing import List
 
-# Load once
-tokenizer = AutoTokenizer.from_pretrained("google/flan-t5-base")
-model = AutoModelForSeq2SeqLM.from_pretrained("google/flan-t5-base")
+OLLAMA_MODEL = "llama3.2:3b"
 
 
 def generate_answer(
@@ -12,7 +10,7 @@ def generate_answer(
     max_length: int = 1024
 ) -> str:
     """
-    Generate an answer grounded in retrieved context.
+    Generate an answer grounded in retrieved context using a local Ollama model.
     """
 
     if not retrieved_chunks:
@@ -23,23 +21,12 @@ def generate_answer(
     prompt = (
         "Answer the question using ONLY the context below.\n\n"
         f"Context:\n{context}\n\n"
-        f"Question: {query}\n\n"
-        "Answer:"
+        f"Question: {query}\n\nAnswer:"
     )
 
-    inputs = tokenizer(
-        prompt,
-        return_tensors="pt",
-        truncation=True,
-        max_length=1024
+    response = ollama.chat(
+        model=OLLAMA_MODEL,
+        messages=[{"role": "user", "content": prompt}]
     )
 
-    outputs = model.generate(
-        **inputs,
-        max_length=max_length,
-        do_sample=False
-    )
-
-    answer = tokenizer.decode(outputs[0], skip_special_tokens=True)
-
-    return answer.strip()
+    return response["message"]["content"].strip()

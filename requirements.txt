@@ -1,7 +1,28 @@
+# Core ML
 torch>=2.0.0
 transformers>=4.35.0
 sentence-transformers>=2.2.2
-lxml>=4.9.0
-PyYAML>=6.0
-requests>=2.31.0
 numpy>=1.24.0
+einops>=0.6.0
+
+# Local LLM inference
+ollama>=0.2.0
+
+# Vector store
+faiss-cpu>=1.7.4
+
+# Lexical retrieval
+rank-bm25>=0.2.2
+
+# Ingestion
+feedparser>=6.0.0
+newspaper4k>=0.9.3
+lxml>=4.9.0
+requests>=2.31.0
+
+# NLP utilities
+nltk>=3.8.0
+PyYAML>=6.0
+
+# UI
+streamlit>=1.35.0

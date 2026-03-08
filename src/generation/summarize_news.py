@@ -6,70 +6,77 @@ Implements a two-stage summarization pipeline:
 2. Long-form synthesis
 """
 
-import re
-from typing import List
-from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+from typing import List, Tuple
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import ollama
 
 from src.embeddings.embed_chunks import embed_chunks
 from src.retrieval.vector_store import VectorStore
 from src.retrieval.keyword_filter import keyword_filter
 from src.retrieval.bm25_store import BM25Store
+from src.retrieval.reranker import rerank
 
 
+OLLAMA_MODEL = "llama3.2:3b"
 
-
-# ---------------------------
-# Model Loading
-# ---------------------------
-
-tokenizer = AutoTokenizer.from_pretrained("google/flan-t5-large")
-model = AutoModelForSeq2SeqLM.from_pretrained("google/flan-t5-large")
 
 # ---------------------------
 # Stage 1 – Chunk Summaries
 # ---------------------------
 
-def summarize_chunks(chunks: List[str], max_length: int = 120) -> List[str]:
-    summaries: List[str] = []
+_ERROR_PHRASES = [
+    "i don't see any news content",
+    "please provide",
+    "no news content",
+    "can you please provide",
+    "i'd like you to provide",
+]
 
-    for chunk in chunks:
-        prompt = (
-            "Summarize the following news content in 2–3 sentences. "
-            "Do not add information that is not present.\n\n"
-            f"Content:\n{chunk}\n\n"
-            "Summary:"
-        )
 
-        inputs = tokenizer(
-            prompt,
-            return_tensors="pt",
-            truncation=True,
-            max_length=512
-        )
+def _is_bad_summary(text: str) -> bool:
+    lower = text.lower()
+    return any(phrase in lower for phrase in _ERROR_PHRASES)
 
-        outputs = model.generate(
-            **inputs,
-            max_length=max_length,
-            do_sample=False
-        )
 
-        summary = tokenizer.decode(outputs[0], skip_special_tokens=True)
-        summaries.append(summary.strip())
+def _summarize_one(chunk: str) -> str:
+    if len(chunk.strip()) < 150:
+        return ""
 
-        print("Chunk summary:", summary)
+    prompt = (
+        "Summarize the following news content in 2-3 sentences. "
+        "Do not add information not present in the text.\n\n"
+        f"Content:\n{chunk}\n\nSummary:"
+    )
 
-    return summaries
+    response = ollama.chat(
+        model=OLLAMA_MODEL,
+        messages=[{"role": "user", "content": prompt}]
+    )
+    summary = response["message"]["content"].strip()
+
+    if _is_bad_summary(summary):
+        print("Skipping bad summary (model confusion on short chunk)")
+        return ""
+
+    print("Chunk summary:", summary[:100])
+    return summary
+
+
+def summarize_chunks(chunks: List[str], max_workers: int = 3) -> List[str]:
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = {executor.submit(_summarize_one, c): i for i, c in enumerate(chunks)}
+        results = [""] * len(chunks)
+        for fut in as_completed(futures):
+            results[futures[fut]] = fut.result()
+
+    return [s for s in results if s]
 
 
 # ---------------------------
 # Stage 2 – Final Synthesis
 # ---------------------------
 
-def synthesize_news_summary(
-    topic: str,
-    chunk_summaries: List[str],
-    max_length: int = 400
-) -> str:
+def synthesize_news_summary(topic: str, chunk_summaries: List[str]) -> str:
 
     if not chunk_summaries:
         return "No relevant news found for this topic."
@@ -81,30 +88,15 @@ def synthesize_news_summary(
         f"News Highlights:\n{context}\n\n"
         "Write a concise industry briefing (approximately 1 minute read). "
         "Summarize the main developments across companies and markets. "
-        "Be factual and avoid repetition. "
-        "Do not invent information.\n\n"
-        "Briefing:"
+        "Be factual, avoid repetition, do not invent information.\n\nBriefing:"
     )
 
-    inputs = tokenizer(
-        prompt,
-        return_tensors="pt",
-        truncation=True,
-        max_length=1024
+    response = ollama.chat(
+        model=OLLAMA_MODEL,
+        messages=[{"role": "user", "content": prompt}]
     )
 
-    outputs = model.generate(
-        **inputs,
-        max_new_tokens=300,
-        min_new_tokens=180,
-        do_sample=True,
-        temperature=0.7,
-        top_p=0.9,
-        repetition_penalty=1.15,
-        no_repeat_ngram_size=3
-    )
-
-    return tokenizer.decode(outputs[0], skip_special_tokens=True).strip()
+    return response["message"]["content"].strip()
 
 
 # ---------------------------
@@ -115,10 +107,10 @@ def summarize_news(
     topic: str,
     all_chunks: List[str],
     top_k: int = 15
-) -> str:
+) -> Tuple[str, List[str]]:
 
     if not all_chunks:
-        return "No news content available."
+        return "No news content available.", []
 
     print("\nTOPIC:", topic)
 
@@ -135,7 +127,7 @@ def summarize_news(
     bm25_results = bm25_store.search(topic, top_k=top_k)
 
     if not bm25_results:
-        return "No relevant lexical matches found."
+        return "No relevant lexical matches found.", []
 
     bm25_chunks = [text for text, _ in bm25_results]
 
@@ -154,24 +146,25 @@ def summarize_news(
 
     SIM_THRESHOLD = 0.30
 
-    # Filter by similarity
+    # Filter by similarity — results are (text, score, metadata) after vector_store update
     filtered = [
         (text, score)
-        for text, score in results
+        for text, score, _meta in results
         if score >= SIM_THRESHOLD
     ]
 
-    # Sort descending
     filtered = sorted(filtered, key=lambda x: x[1], reverse=True)
-
     retrieved_chunks = [text for text, _ in filtered]
 
-    # Fallback if semantic scores are weak
     if not retrieved_chunks:
-        print("⚠️ Dense similarity weak — falling back to top FAISS results")
-        retrieved_chunks = [text for text, _ in results[:4]]
+        print("Dense similarity weak — falling back to top FAISS results")
+        retrieved_chunks = [text for text, _score, _meta in results[:4]]
 
-    print("Retrieved chunks:", len(retrieved_chunks))
+    # -----------------------------
+    # Cross-encoder Re-ranking
+    # -----------------------------
+    retrieved_chunks = rerank(topic, retrieved_chunks, top_k=6)
+    print("After reranking:", len(retrieved_chunks))
 
     for text in retrieved_chunks:
         print("\nRETRIEVED:\n", text[:200])
@@ -184,4 +177,5 @@ def summarize_news(
     # -----------------------------
     # Stage 2 – Final Synthesis
     # -----------------------------
-    return synthesize_news_summary(topic, chunk_summaries)
+    summary = synthesize_news_summary(topic, chunk_summaries)
+    return summary, retrieved_chunks
