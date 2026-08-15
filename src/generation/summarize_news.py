@@ -10,7 +10,7 @@ from typing import List, Tuple
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import ollama
 
-from src.embeddings.embed_chunks import embed_chunks
+from src.embeddings.embed_chunks import embed_chunks, embed_query
 from src.retrieval.vector_store import VectorStore
 from src.retrieval.keyword_filter import keyword_filter
 from src.retrieval.bm25_store import BM25Store
@@ -141,7 +141,7 @@ def summarize_news(
     store = VectorStore(dim=len(vectors[0]))
     store.add(vectors, bm25_chunks)
 
-    query_vector = embed_chunks([topic])[0]
+    query_vector = embed_query(topic)
     results = store.search(query_vector, top_k=8)
 
     SIM_THRESHOLD = 0.30
